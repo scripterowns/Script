@@ -1,0 +1,51 @@
+local itemsToRemove = {
+	"itemname",
+	"itemname",
+	"itemname",
+	"itemname",
+	"itemname",
+	"itemname",
+	"itemname",
+	"itemname",
+	"itemname",
+	"itemname"
+}
+
+local Remote = game:GetService("ReplicatedStorage").Inventory
+
+while task.wait(5) do
+	for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+		local safeItems = player:FindFirstChild("SafeItems")
+		-- Change "Inventory" below to whatever your game calls the active inventory folder (like "Backpack" or "Equipped")
+		local activeInventory = player:FindFirstChild("Inventory") 
+		
+		if safeItems and activeInventory then
+			for _, itemName in ipairs(itemsToRemove) do
+				if safeItems:FindFirstChild(itemName) then
+					
+					-- 1. Make room: Store the item they are currently holding
+					if #activeInventory:GetChildren() > 0 then
+						local currentItem = activeInventory:GetChildren()[1]
+						-- Change "Store" if your game uses a different word to put items away (like "Safe" or "PutAway")
+						Remote:FireServer("Store", currentItem)
+						task.wait(0.5) -- Wait half a second for the server to process
+					end
+					
+					-- 2. Take the admin item out of SafeItems
+					local adminItemSafe = safeItems:FindFirstChild(itemName)
+					-- Change "Withdraw" if your game uses a different word (like "Equip", "TakeOut", or "Load")
+					Remote:FireServer("Withdraw", adminItemSafe)
+					task.wait(0.5)
+					
+					-- 3. Find the item now that it's in the active inventory and drop it
+					local adminItemActive = activeInventory:FindFirstChild(itemName)
+					if adminItemActive then
+						Remote:FireServer("Drop", adminItemActive)
+						task.wait(0.5)
+					end
+					
+				end
+			end
+		end
+	end
+end
